@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Wholesome👀 - Panel CRUD</title>
+    <style>
+        :root {
+            --primary: #2a9d8f;
+            --dark: #264653;
+            --light: #f8f9fa;
+            --grey: #e9ecef;
+            --create: #2a9d8f;
+            --read: #2b7a94;
+            --update: #f4a261;
+            --delete: #e76f51;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--light);
+            color: var(--dark);
+        }
+
+        header {
+            background-color: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.2rem;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 1.5rem auto;
+            padding: 0 1rem;
+        }
+
+        /* Menú de Selección Superior */
+        .menu-bar {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .btn-nav {
+            background-color: transparent;
+            color: var(--dark);
+            border: 2px solid var(--primary);
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-nav:hover, .btn-nav.active {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        /* Indicador de inicio */
+        #placeholder-inicio {
+            text-align: center;
+            padding: 5rem 1rem;
+            color: #777;
+            font-size: 1.2rem;
+        }
+
+        /* Distribución de la Pantalla (Workspace) */
+        .workspace {
+            display: none; /* Se activa por JS */
+            grid-template-columns: 1.6fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 900px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Panel Izquierdo: Tabla */
+        .panel-tabla {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            overflow-x: auto;
+        }
+
+        .panel-tabla h2 {
+            margin-top: 0;
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 0.5rem;
+            font-size: 1.4rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+            margin-top: 1rem;
+        }
+
+        th {
+            background-color: var(--dark);
+            color: white;
+            padding: 0.75rem;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--grey);
+            color: #666;
+            font-style: italic;
+        }
+
+        /* Panel Derecho: Formulario Vertical */
+        .panel-formulario {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .form-vertical {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: capitalize;
+        }
+
+        .form-group input, .form-group select {
+            padding: 0.6rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 0.95rem;
+            background-color: #fcfcfc;
+        }
+
+        /* Botonera CRUD Inferior */
+        .crud-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+            border-top: 1px solid var(--grey);
+            padding-top: 1.5rem;
+        }
+
+        .btn-crud {
+            color: white;
+            border: none;
+            padding: 0.75rem;
+            font-size: 0.95rem;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            text-align: center;
+        }
+
+        .btn-crud:hover {
+            opacity: 0.9;
+        }
+
+        .btn-create { background-color: var(--create); }
+        .btn-read { background-color: var(--read); }
+        .btn-update { background-color: var(--update); }
+        .btn-delete { background-color: var(--delete); }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Hospital Wholesome👀</h1>
+    </header>
+
+    <div class="container">
+        
+        <div class="menu-bar">
+            <button class="btn-nav" onclick="cargarMódulo('medicos', this)">🩺 Médicos</button>
+            <button class="btn-nav" onclick="cargarMódulo('pacientes', this)">👤 Pacientes</button>
+            <button class="btn-nav" onclick="cargarMódulo('citas', this)">📅 Citas</button>
+            <button class="btn-nav" onclick="cargarMódulo('enfermeras', this)">🩹 Enfermeras</button>
+            <button class="btn-nav" onclick="cargarMódulo('intendentes', this)">🧹 Intendentes</button>
+        </div>
+
+        <div id="placeholder-inicio">
+            <p>Por favor, selecciona una colección en la barra superior para gestionar sus operaciones CRUD.</p>
+        </div>
+
+        <div id="workspace-crud" class="workspace">
+            
+            <div class="panel-tabla">
+                <h2 id="tabla-titulo">Colección: Estructura</h2>
+                <p style="font-size: 0.85rem; color: #888; margin: 0;">Representación lógica de la tabla en base de datos:</p>
+                <table>
+                    <thead id="tabla-columnas">
+                        </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="10" style="text-align: center; padding: 2rem;">Los datos procesados se reflejarán en esta estructura.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="panel-formulario">
+                <div class="form-vertical" id="dinamico-campos">
+                    </div>
+
+                <div class="crud-actions">
+                    <button class="btn-crud btn-create" onclick="ejecutarAccion('Insertar / Create')">➕ Insertar (C)</button>
+                    <button class="btn-crud btn-read" onclick="ejecutarAccion('Buscar / Read')">🔍 Buscar (R)</button>
+                    <button class="btn-crud btn-update" onclick="ejecutarAccion('Actualizar / Update')">✏️ Actualizar (U)</button>
+                    <button class="btn-crud btn-delete" onclick="ejecutarAccion('Eliminar / Delete')">❌ Eliminar (D)</button>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        // Definición de las estructuras exactas de las colecciones
+        const estructuras = {
+            medicos: ['nombre', 'sexo', 'consultorio', 'especialidad', 'edad', 'cedula_profesional'],
+            pacientes: ['nombre', 'sexo', 'numero', 'domicilio', 'n_seguro', 'edad', 'tipo_de_sangre'],
+            citas: ['paciente', 'medico', 'consultorio', 'especialidad', 'fecha', 'hora', 'tipo_cita', 'costo', 'estatus', 'observaciones'],
+            enfermeras: ['nombre', 'sexo', 'consultorio', 'especialidad', 'edad', 'cedula_profesional', 'correo'],
+            intendentes: ['nombre', 'sexo', 'consultorio', 'especialidad', 'edad', 'cedula_profesional', 'correo']
+        };
+
+        let coleccionActiva = "";
+
+        function cargarMódulo(coleccion, boton) {
+            coleccionActiva = coleccion;
+
+            // Manejo de estados de los botones de navegación
+            document.querySelectorAll('.btn-nav').forEach(b => b.classList.remove('active'));
+            boton.classList.add('active');
+
+            // Mostrar el área de trabajo y ocultar el inicio
+            document.getElementById('placeholder-inicio').style.display = 'none';
+            document.getElementById('workspace-crud').style.display = 'grid';
+
+            // Actualizar título de la tabla a la izquierda
+            document.getElementById('tabla-titulo').innerText = `Colección: ${coleccion.charAt(0).toUpperCase() + coleccion.slice(1)}`;
+
+            // 1. Generar Columnas de la Tabla (Izquierda)
+            const contenedorColumnas = document.getElementById('tabla-columnas');
+            let filaHeader = '<tr>';
+            estructuras[coleccion].forEach(campo => {
+                filaHeader += `<th>${campo.replace(/_/g, ' ')}</th>`;
+            });
+            filaHeader += '</tr>';
+            contenedorColumnas.innerHTML = filaHeader;
+
+            // 2. Generar Campos del Formulario Vertical (Derecha)
+            const contenedorFormulario = document.getElementById('dinamico-campos');
+            contenedorFormulario.innerHTML = `<h3>Datos del Registro</h3>`; // Encabezado interno del form
+            
+            estructuras[coleccion].forEach(campo => {
+                let inputHTML = `<input type="text" id="input-${campo}" placeholder="Ingrese ${campo.replace(/_/g, ' ')}...">`;
+                
+                // Pequeña optimización para campos lógicos específicos
+                if(campo === 'sexo') {
+                    inputHTML = `<select id="input-${campo}"><option>Masculino</option><option>Femenino</option></select>`;
+                } else if(campo === 'edad' || campo === 'costo' || campo === 'cedula_profesional') {
+                    inputHTML = `<input type="number" id="input-${campo}" placeholder="0">`;
+                } else if(campo === 'fecha') {
+                    inputHTML = `<input type="date" id="input-${campo}">`;
+                } else if(campo === 'hora') {
+                    inputHTML = `<input type="time" id="input-${campo}">`;
+                }
+
+                contenedorFormulario.innerHTML += `
+                    <div class="form-group">
+                        <label for="input-${campo}">${campo.replace(/_/g, ' ')}</label>
+                        ${inputHTML}
+                    </div>
+                `;
+            });
+        }
+
+        function ejecutarAccion(operacion) {
+            alert(`Simulación de comando Mongo: Ejecutando operación [${operacion}] en la colección de [${coleccionActiva.toUpperCase()}] usando los datos del formulario.`);
+        }
+    </script>
+</body>
+</html>
